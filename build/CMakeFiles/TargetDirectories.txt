@@ -1,0 +1,3 @@
+C:/Users/sosho/OneDrive/Документы/lab2/build/CMakeFiles/lab2.dir
+C:/Users/sosho/OneDrive/Документы/lab2/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/sosho/OneDrive/Документы/lab2/build/CMakeFiles/ZERO_CHECK.dir

@@ -1,0 +1,10 @@
+^C:\USERS\SOSHO\ONEDRIVE\ДОКУМЕНТЫ\LAB2\BUILD\CMAKEFILES\970F2F929AC1FFFFE1EE01A92D6280D0\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/sosho/OneDrive/Документы/lab2 -BC:/Users/sosho/OneDrive/Документы/lab2/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/sosho/OneDrive/Документы/lab2/build/Lab2_ProducerConsumer.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
