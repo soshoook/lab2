@@ -16,7 +16,7 @@ private:
 public:
     void push(T task) { //кладем задачу
         {
-            lock_guard<mutex> lock(mtx);
+            lock_guard<mutex> lock(mutex_);
             if (closed) return;
             tasks.push(move(task));
         }
@@ -24,7 +24,7 @@ public:
     }
 
     bool pop(T& task) { //забрать задачу
-        unique_lock<mutex> lock(mtx);
+        unique_lock<mutex> lock(mutex_);
 
         cv.wait(lock, [this] {
             return !tasks.empty() || closed;
@@ -40,7 +40,7 @@ public:
 
     void close() { //закрыть очередь
         {
-            lock_guard<mutex> lock(mtx);
+            lock_guard<mutex> lock(mutex_);
             closed = true;
         }
         cv.notify_all();

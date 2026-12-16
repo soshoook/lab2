@@ -2,25 +2,35 @@
 #include <thread>
 #include <vector>
 #include <string>
+#include <fstream>
 #include "blockingQueue.h"
 using namespace std;
 
 void producer(BlockingQueue<string>& queue){
-    //тестовые строки - уберу потом
-    queue.push("Иванов;Иван;Иванович;+79001112233");
-    queue.push("Петров;Пётр;Петрович;+79002223344");
-    queue.push("Сидоров;Сидор;Сидорович;+79003334455");
-    queue.push("Алексеев;Алексей;Алексеевич;+79004445566");
+    ifstream file("contacts.txt");
+    if (!file.is_open()){
+        cout << "failed to open file contacts.txt" << endl;
+        queue.close();
+        return;
+    }
+
+    string line;
+    while (getline(file, line)){
+        if (!line.empty()){
+            queue.push(line);
+        }
+    }
+
     queue.close();
-    cout << "Producer finished" << endl;
+    cout << "producer finished reading file" << endl;
 }
 
 void consumer(int id, BlockingQueue<string>& queue){
     string task;
     while (queue.pop(task)) {
-        cout << "Consumer " << id << "got: " << task << endl;
+        cout << "consumer " << id << " got: " << task << endl;
     }
-    cout << "Consumer " << id << "finished" << endl;
+    cout << "consumer " << id << " finished" << endl;
 }
 
 int main() {
