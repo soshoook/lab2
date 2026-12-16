@@ -5,6 +5,7 @@
 #include <fstream>
 #include <map>
 #include <cctype>
+#include <sstream>
 #include "blockingQueue.h"
 using namespace std;
 
@@ -35,6 +36,17 @@ void consumer(int id, BlockingQueue<string>& queue, ConsumerResult& result){
     string task;
     while (queue.pop(task)) {
         cout << "consumer " << id << " got: " << task << endl;
+        stringstream ss(task); // парсим строку
+        string lastName, firstName, patronymic, phone;
+
+        if (!getline(ss, lastName, ';')) continue;
+        if (!getline(ss, firstName, ';')) continue;
+        if (!getline(ss, patronymic, ';')) continue;
+        if (!getline(ss, phone, ';')) continue;
+        if (lastName.empty()) continue;
+
+        char firstLetter = static_cast<char>(toupper(static_cast<unsigned char>(lastName[0]))); // первая буква имени
+        result.groups[firstLetter].push_back(task); 
     }
     cout << "consumer " << id << " finished" << endl;
 }
