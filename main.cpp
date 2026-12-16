@@ -3,8 +3,14 @@
 #include <vector>
 #include <string>
 #include <fstream>
+#include <map>
+#include <cctype>
 #include "blockingQueue.h"
 using namespace std;
+
+struct ConsumerResult {
+    map<char, std::vector<std::string>> groups;
+};
 
 void producer(BlockingQueue<string>& queue){
     ifstream file("contacts.txt");
@@ -25,7 +31,7 @@ void producer(BlockingQueue<string>& queue){
     cout << "producer finished reading file" << endl;
 }
 
-void consumer(int id, BlockingQueue<string>& queue){
+void consumer(int id, BlockingQueue<string>& queue, ConsumerResult& result){
     string task;
     while (queue.pop(task)) {
         cout << "consumer " << id << " got: " << task << endl;
@@ -41,9 +47,12 @@ int main() {
 
     thread prod(producer, ref(queue)); //producer
 
-    vector<thread> consumers; //3 consumers
-    for (int i = 1; i <= 3; i++){
-        consumers.emplace_back(consumer, i, ref(queue));
+    const int num_consumers = 3; //3 consumers
+    vector<ConsumerResult> results(num_consumers);
+    vector<thread> consumers;
+
+    for (int i = 0; i < num_consumers; ++i) {
+        consumers.emplace_back(consumer, i + 1, ref(queue), ref(results[i]));
     }
 
     prod.join();
