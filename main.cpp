@@ -71,6 +71,19 @@ int main() {
     for (auto& t : consumers) {
         t.join();
     }
+
+    map<char, vector<string>> fGroups; // объединение всех consumer
+    for (const auto& res : results) {
+        for (const auto& [letter, contacts] : res.groups) {
+            auto& dest = fGroups[letter];
+            dest.insert(dest.end(), contacts.begin(), contacts.end());
+        }
+    }
+
+    cout << "\n=== grouping results ===\n";
+    for (const auto& [letter, contacts] : fGroups) {
+        cout << letter << ": " << contacts.size() << " contacts\n";
+    }
     
     cout << "program is finished." << endl;
     return 0;
