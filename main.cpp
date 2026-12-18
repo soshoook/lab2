@@ -8,15 +8,17 @@
 #include <sstream>
 #include "blockingQueue.h"
 using namespace std;
+#include <mutex>
+mutex coutMutex;
 
 struct ConsumerResult {
-    map<char, std::vector<std::string>> groups;
+    map<string, vector<string>> groups; 
 };
 
-void producer(BlockingQueue<string>& queue){
-    ifstream file("contacts.txt");
-    if (!file.is_open()){
-        cout << "failed to open file contacts.txt" << endl;
+void producer(BlockingQueue<string>& queue, const string& path) {
+    ifstream file(path);
+    if (!file.is_open()) {
+        cout << "failed to open file: " << path << endl;
         queue.close();
         return;
     }
@@ -29,35 +31,69 @@ void producer(BlockingQueue<string>& queue){
     }
 
     queue.close();
-    cout << "producer finished reading file" << endl;
+
+    {
+        lock_guard<mutex> lk(coutMutex);
+        cout << "producer finished reading file" << endl;
+    }
 }
 
-void consumer(int id, BlockingQueue<string>& queue, ConsumerResult& result){
+void consumer(int id, BlockingQueue<string>& queue, ConsumerResult& result) {
     string task;
     while (queue.pop(task)) {
-        cout << "consumer " << id << " got: " << task << endl;
-        stringstream ss(task); // парсим строку
+        {
+            lock_guard<mutex> lk(coutMutex);
+            cout << "consumer " << id << " got: " << task << endl;
+        }
+
+        stringstream ss(task);
         string lastName, firstName, patronymic, phone;
+        getline(ss, lastName, ';');
+        getline(ss, firstName, ';');
+        getline(ss, patronymic, ';');
+        getline(ss, phone);
+        if (lastName.empty()) {
+            continue;
+        }
+        char firstLetter = static_cast<char>(toupper(static_cast<unsigned char>(lastName[0])));
+        // обработка телефона
+        string digits;
+        for (char c : phone) {
+            if (isdigit(static_cast<unsigned char>(c))) {
+                digits += c;
+            }
+        }
 
-        if (!getline(ss, lastName, ';')) continue;
-        if (!getline(ss, firstName, ';')) continue;
-        if (!getline(ss, patronymic, ';')) continue;
-        if (!getline(ss, phone, ';')) continue;
-        if (lastName.empty()) continue;
+        if (digits.size() == 11 && digits[0] == '8') {
+            digits[0] = '7';
+        }
 
-        char firstLetter = static_cast<char>(toupper(static_cast<unsigned char>(lastName[0]))); // первая буква имени
-        result.groups[firstLetter].push_back(task); 
+        string operatorCode = "INVALID";
+        if (digits.size() == 11 && digits[0] == '7') {
+            operatorCode = digits.substr(1, 3);   // код оператора
+        }
+        // итоговая группа
+        string group = string(1, firstLetter) + "-" + operatorCode;
+
+        this_thread::sleep_for(chrono::milliseconds(150)); // имитация нагрузки
+
+        result.groups[group].push_back(task);
     }
-    cout << "consumer " << id << " finished" << endl;
+
+    {
+        lock_guard<mutex> lk(coutMutex);
+        cout << "consumer " << id << " finished" << endl;
+    }
 }
 
-int main() {
+int main(int argc, char* argv[]) {
     cout << "program is starting..." << endl;
 
+    string path = (argc > 1) ? argv[1] : "contacts.txt";
     BlockingQueue<string> queue;
-    cout << "blocking queue created succesfully" << endl;
+    cout << "blocking queue created succesfully\n" << endl;
 
-    thread prod(producer, ref(queue)); //producer
+    thread prod(producer, ref(queue), path); //producer
 
     const int num_consumers = 3; //3 consumers
     vector<ConsumerResult> results(num_consumers);
@@ -72,17 +108,22 @@ int main() {
         t.join();
     }
 
-    map<char, vector<string>> fGroups; // объединение всех consumer
+   map<string, vector<string>> fGroups;
     for (const auto& res : results) {
-        for (const auto& [letter, contacts] : res.groups) {
-            auto& dest = fGroups[letter];
+        for (const auto& [group, contacts] : res.groups) {
+            auto& dest = fGroups[group];
             dest.insert(dest.end(), contacts.begin(), contacts.end());
         }
     }
 
     cout << "\n=== grouping results ===\n";
-    for (const auto& [letter, contacts] : fGroups) {
-        cout << letter << ": " << contacts.size() << " contacts\n";
+
+    for (const auto& [group, contacts] : fGroups) {
+        cout << "\n" << group << " (" << contacts.size() << " contacts):" << endl;
+        
+        for (const auto& contact : contacts) {
+            cout << "  - " << contact << endl;
+        }
     }
     
     cout << "program is finished." << endl;

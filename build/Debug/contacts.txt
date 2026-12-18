@@ -1,0 +1,9 @@
+Petrov;Petr;Petrovich;+7 (900) 222-33-44
+Ivanov;Ivan;Ivanovich;89001112233
+Alekseev;Alexey;Alexeevich;+79164445566
+Sidorov;Sidor;Sidorovich;8-916-333-44-55
+Vasiliev;Vasily;Vasilievich;12345
+Borisov;Boris;Borisovich;+79255556677
+Dmitriev;Dmitry;Dmitrievich;abc
+Grigoriev;Grigory;Grigorievich;8 (925) 777-88-99
+Smirnov;Sergey;Sergeevich;+7 900 123 45 67
